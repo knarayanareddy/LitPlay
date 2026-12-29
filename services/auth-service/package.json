@@ -18,7 +18,7 @@
     "jsonwebtoken": "^9.0.0",
     "bcryptjs": "^2.4.3",
     "zod": "^4.6.7",
-    "pino": "^9.1.0",
+    "pino": "^10.4.0",
     "pg": "^8.13.1"
   },
   "devDependencies": {

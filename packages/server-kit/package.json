@@ -20,7 +20,7 @@
     "@litplay/contracts": "*",
     "fastify": "^5.8.5",
     "@fastify/cors": "^11.1.0",
-    "pino": "^9.1.0",
+    "pino": "^10.4.0",
     "jsonwebtoken": "^9.0.0",
     "bcryptjs": "^2.4.3",
     "zod": "^4.6.7",
