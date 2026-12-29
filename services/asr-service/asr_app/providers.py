@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass
 from typing import Protocol
 
-from .config import settings
+from .config import WHISPER_FAILOVER_LATENCY_MS, settings
 
 
 @dataclass
@@ -221,7 +221,7 @@ def route_and_transcribe(
             # §12.1 step 9a: failover to Azure if Whisper too slow
             if (
                 provider.name == "whisper_gpu"
-                and result.latency_ms > settings.WHISPER_FAILOVER_LATENCY_MS
+                and result.latency_ms > WHISPER_FAILOVER_LATENCY_MS
             ):
                 azure = AzureProvider()
                 if azure.is_available():

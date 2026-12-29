@@ -70,7 +70,7 @@ class ValidateRequest(BaseModel):
     studentId: str
     passageText: str
     difficulty: Literal["Easy", "Medium", "Hard"]
-    audioBase64: str
+    audioBase64: str = Field(..., max_length=2_800_000)
     audioMetadata: AudioMetadata
     attemptNumber: int = Field(..., ge=1)
     provider: Literal["auto", "whisper_gpu", "azure", "whisper_cpp"] = "auto"
@@ -95,8 +95,8 @@ class ValidateResponse(BaseModel):
 
 class CalibrateRequest(BaseModel):
     studentId: str
-    audioBase64: str
-    deviceModel: str
+    audioBase64: str = Field(..., min_length=1, max_length=2_800_000)
+    deviceModel: str = Field(..., min_length=1, max_length=200)
 
 
 class CalibrateResponse(BaseModel):
@@ -346,6 +346,13 @@ async def calibrate(
 
     if auth.get("role") == "student" and auth.get("sub") != body.studentId:
         raise HTTPException(status_code=403, detail="Cannot calibrate ASR for another student")
+
+    try:
+        decoded_audio = base64.b64decode(body.audioBase64, validate=True)
+    except Exception:
+        raise HTTPException(status_code=400, detail="audioBase64 is not valid base64")
+    if len(decoded_audio) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Audio payload exceeds 2MB limit")
 
     noise_floor_db, gain = await run_in_threadpool(_compute_calibration, body.audioBase64)
 

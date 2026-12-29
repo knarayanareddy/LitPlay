@@ -25,11 +25,28 @@ export interface LitPlayJwtPayload extends JwtPayload {
   studentIds?: string[];
 }
 
+function requireSecret(name: string, devFallback: string): string {
+  const value = process.env[name];
+  if (value) return value;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`${name} must be set in production`);
+  }
+  return devFallback;
+}
+
+export function getJwtAccessSecret(): string {
+  return requireSecret('JWT_ACCESS_SECRET', 'dev-secret-change-me');
+}
+
+export function getJwtRefreshSecret(): string {
+  return requireSecret('JWT_REFRESH_SECRET', 'dev-refresh-secret-change-me');
+}
+
 export function signAccessToken(
   payload: Omit<LitPlayJwtPayload, 'iat' | 'exp'>,
   secret: string,
 ): string {
-  return jwt.sign(payload, secret, { expiresIn: ACCESS_TOKEN_TTL });
+  return jwt.sign(payload, secret, { expiresIn: ACCESS_TOKEN_TTL, algorithm: 'HS256' });
 }
 
 export function signRefreshToken(
@@ -40,11 +57,12 @@ export function signRefreshToken(
   // are minted within the same second (rotation produces a different string).
   return jwt.sign({ ...payload, jti: crypto.randomUUID() }, secret, {
     expiresIn: `${REFRESH_TOKEN_TTL_DAYS}d`,
+    algorithm: 'HS256',
   });
 }
 
 export function verifyToken<T = LitPlayJwtPayload>(token: string, secret: string): T {
-  return jwt.verify(token, secret) as T;
+  return jwt.verify(token, secret, { algorithms: ['HS256'] }) as T;
 }
 
 /**

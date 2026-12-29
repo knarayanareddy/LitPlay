@@ -24,7 +24,9 @@ export function useASR() {
       // FR-013 routing
       if (isOnline) {
         try {
-          const apiBaseUrl = process.env.API_BASE_URL ?? 'http://localhost:8080';
+          const apiBaseUrl = process.env.API_BASE_URL ?? (__DEV__ ? 'http://localhost:8080' : '');
+          if (!apiBaseUrl) throw new Error('API_BASE_URL must be configured in production builds');
+          if (!__DEV__ && !apiBaseUrl.startsWith('https://')) throw new Error('API_BASE_URL must use HTTPS in production builds');
           const accessToken = useAppStore.getState().accessToken;
           const response = await fetch(
             `${apiBaseUrl}/api/v1/asr/validate`,

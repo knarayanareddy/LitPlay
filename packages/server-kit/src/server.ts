@@ -117,8 +117,7 @@ function assertProductionSecrets(): void {
   if (!access || access.includes('dev-secret') || access.length < 32) {
     throw new Error('JWT_ACCESS_SECRET must be set to a strong production secret');
   }
-  // Only auth-service needs refresh-token signing, but if provided it must be strong.
-  if (refresh !== undefined && (refresh.includes('dev-refresh') || refresh.length < 32)) {
+  if (!refresh || refresh.includes('dev-refresh') || refresh.length < 32) {
     throw new Error('JWT_REFRESH_SECRET must be set to a strong production secret');
   }
 }

@@ -15,7 +15,7 @@
     "@litplay/contracts": "*",
     "@litplay/server-kit": "*",
     "fastify": "^5.8.5",
-    "zod": "^3.23.0",
+    "zod": "^4.6.7",
     "pino": "^9.1.0",
     "pg": "^8.13.1"
   },
