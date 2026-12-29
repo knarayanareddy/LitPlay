@@ -8,7 +8,7 @@
  */
 
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { verifyToken, type LitPlayJwtPayload } from './auth.js';
+import { getJwtAccessSecret, verifyToken, type LitPlayJwtPayload } from './auth.js';
 import { apiError } from './server.js';
 
 export async function requireAuth(
@@ -21,9 +21,8 @@ export async function requireAuth(
     return;
   }
   const token = header.slice(7);
-  const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-secret-change-me';
   try {
-    const payload = verifyToken<LitPlayJwtPayload>(token, secret);
+    const payload = verifyToken<LitPlayJwtPayload>(token, getJwtAccessSecret());
     req.user = payload;
   } catch {
     apiError(reply, 401, 'TOKEN_EXPIRED', 'Access token is invalid or expired');

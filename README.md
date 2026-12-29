@@ -469,3 +469,13 @@ Proprietary. © LitPlay.
 ---
 
 *Built per the [LitPlay Master System Design Document v2.0](litplaymasterdoc.md). To propose changes, file an RFC per §32.*
+
+
+## Security notes and verification
+
+- JWT signing/verification pins HS256 and fails closed in production when `JWT_ACCESS_SECRET` or `JWT_REFRESH_SECRET` is missing or weak.
+- Rate limiting uses the socket-derived client IP; `X-Forwarded-For` is not trusted unless a trusted proxy is configured.
+- Analytics ingestion and dashboard endpoints require `INTERNAL_SERVICE_TOKEN` in production. ASR refuses `ASR_TEST_MODE` and disabled auth in production.
+- Local Docker Compose publishes ports on `127.0.0.1` only. Terraform marks RDS instances private and creates generated Secrets Manager values for JWT keys.
+- Mobile builds refuse to start without `MMKV_ENCRYPTION_KEY` and an HTTPS `API_BASE_URL` outside development.
+- Checks run locally: root lint, typecheck, Jest suites, `npm audit`, Python service tests (ASR and analytics), mobile typecheck. Docker images, Terraform plans, live Google OAuth, Whisper/Azure providers, and device builds were not run here.

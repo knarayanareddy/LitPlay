@@ -2,7 +2,7 @@
   "name": "litplay-mobile",
   "version": "2.0.0",
   "private": true,
-  "description": "LitPlay mobile client — React Native (bare) + Unity game client",
+  "description": "LitPlay mobile client \u2014 React Native (bare) + Unity game client",
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
@@ -35,6 +35,7 @@
     "typescript": "^5.5.0"
   },
   "overrides": {
-    "fast-xml-parser": "^5.7.0"
+    "fast-xml-parser": "^5.7.0",
+    "image-size": "^2.4.0"
   }
 }

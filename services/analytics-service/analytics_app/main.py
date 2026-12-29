@@ -9,12 +9,13 @@ progress events and writes analytics rows.
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import os
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
 
@@ -87,6 +88,31 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="LitPlay Analytics Service", version="2.0.0", lifespan=lifespan)
 
 
+def _is_production() -> bool:
+    return os.getenv("ENV", os.getenv("NODE_ENV", "development")).lower() == "production"
+
+
+def require_internal_token(
+    authorization: str | None = Header(default=None),
+    x_internal_token: str | None = Header(default=None),
+) -> None:
+    """Require INTERNAL_SERVICE_TOKEN for internal/dashboard analytics access.
+
+    In production the token must be configured. Outside production an unset
+    token allows local development and tests.
+    """
+    expected = os.getenv("INTERNAL_SERVICE_TOKEN")
+    if not expected:
+        if _is_production():
+            raise HTTPException(status_code=503, detail="INTERNAL_SERVICE_TOKEN is not configured")
+        return
+    supplied = x_internal_token
+    if not supplied and authorization and authorization.startswith("Bearer "):
+        supplied = authorization[7:]
+    if not supplied or not hmac.compare_digest(supplied, expected):
+        raise HTTPException(status_code=401, detail="Missing or invalid internal token")
+
+
 @app.get("/health", response_class=PlainTextResponse)
 async def health():
     return "ok"
@@ -102,7 +128,7 @@ async def metrics():
     return PlainTextResponse(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
-@app.get("/api/v1/analytics/events/count")
+@app.get("/api/v1/analytics/events/count", dependencies=[Depends(require_internal_token)])
 async def get_event_count():
     """Total gate events recorded (dashboard metric)."""
     count = await analytics_repo.get_event_count()
@@ -110,7 +136,7 @@ async def get_event_count():
     return {"gateEvents": count, "sessionSummaries": session_count}
 
 
-@app.post("/internal/analytics/event")
+@app.post("/internal/analytics/event", dependencies=[Depends(require_internal_token)])
 async def ingest_event(envelope: dict):
     """Internal endpoint for direct event ingestion (dev/test bypass of Kafka)."""
     topic = envelope.get("topic", "")

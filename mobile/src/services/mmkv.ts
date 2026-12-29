@@ -10,9 +10,15 @@
 
 import { MMKV } from 'react-native-mmkv';
 
+const encryptionKey =
+  process.env.MMKV_ENCRYPTION_KEY ?? (__DEV__ ? 'dev-encryption-key' : '');
+if (!encryptionKey) {
+  throw new Error('MMKV_ENCRYPTION_KEY must be configured in production builds');
+}
+
 export const mmkvStorage = new MMKV({
   id: 'litplay-encrypted',
-  encryptionKey: process.env.MMKV_ENCRYPTION_KEY ?? 'dev-encryption-key',
+  encryptionKey,
 });
 
 // --- Key conventions (§13.2, §16.3) ---

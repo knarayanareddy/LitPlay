@@ -18,7 +18,7 @@
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "lint": "eslint \"{packages,services,mobile,tools}/**/*.{ts,tsx}\" --ignore-pattern \"**/dist/**\" --ignore-pattern \"**/node_modules/**\"", 
+    "lint": "eslint \"{packages,services,mobile,tools}/**/*.{ts,tsx}\" --ignore-pattern \"**/dist/**\" --ignore-pattern \"**/node_modules/**\"",
     "typecheck": "npm run build --workspace @litplay/contracts && npm run build --workspace @litplay/server-kit && npm run typecheck --workspaces --if-present",
     "migrate": "tsx tools/migrate.ts",
     "dev:auth": "npm run dev --workspace services/auth-service",
@@ -36,7 +36,7 @@
     "tsx": "^4.15.0",
     "typescript": "^5.5.0",
     "eslint": "^8.57.1",
-    "@typescript-eslint/parser": "^7.18.0",
-    "@typescript-eslint/eslint-plugin": "^7.18.0"
+    "@typescript-eslint/parser": "^8.79.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0"
   }
 }

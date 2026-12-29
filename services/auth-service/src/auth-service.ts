@@ -21,6 +21,8 @@ import {
   hashPassword,
   hashToken,
   requiresParentalConsent,
+  getJwtAccessSecret,
+  getJwtRefreshSecret,
   signAccessToken,
   signRefreshToken,
   verifyPassword,
@@ -63,9 +65,8 @@ export class InvalidTokenError extends Error {
   code = 'INVALID_TOKEN';
 }
 
-const JWT_SECRET = () => process.env.JWT_ACCESS_SECRET ?? 'dev-secret-change-me';
-const JWT_REFRESH_SECRET = () =>
-  process.env.JWT_REFRESH_SECRET ?? 'dev-refresh-secret-change-me';
+const JWT_SECRET = () => getJwtAccessSecret();
+const JWT_REFRESH_SECRET = () => getJwtRefreshSecret();
 
 export interface AuthServiceDeps {
   repo: AuthRepository;

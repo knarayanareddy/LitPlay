@@ -26,11 +26,9 @@ let redisUnavailable = false;
 
 function getKey(req: FastifyRequest, authenticated: boolean): string {
   if (authenticated && req.user) return `user:${req.user.sub}`;
-  const forwarded = req.headers['x-forwarded-for'];
-  const ip =
-    (Array.isArray(forwarded) ? forwarded[0] : forwarded) ??
-    req.ip ??
-    'unknown';
+  // Use the socket-derived request IP (Fastify trustProxy defaults to false).
+  // Never read X-Forwarded-For directly: clients can spoof it to bypass limits.
+  const ip = req.ip ?? req.socket?.remoteAddress ?? 'unknown';
   return `ip:${ip}`;
 }
 

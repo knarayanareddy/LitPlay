@@ -303,6 +303,8 @@ resource "aws_db_instance" "db" {
   skip_final_snapshot    = !local.is_prod
   deletion_protection    = local.is_prod
   storage_encrypted      = true
+  publicly_accessible    = false
+  backup_retention_period = local.is_prod ? 7 : 1
 }
 
 resource "aws_secretsmanager_secret_version" "db_url" {
@@ -977,8 +979,26 @@ resource "aws_wafv2_web_acl_association" "alb" {
   web_acl_arn  = aws_wafv2_web_acl.main.arn
 }
 
+resource "random_password" "jwt_access" {
+  length  = 48
+  special = false
+}
+
+resource "random_password" "jwt_refresh" {
+  length  = 48
+  special = false
+}
+
 resource "aws_secretsmanager_secret" "jwt_access" { name = "${local.prefix}/jwt-access-secret" }
+resource "aws_secretsmanager_secret_version" "jwt_access" {
+  secret_id     = aws_secretsmanager_secret.jwt_access.id
+  secret_string = random_password.jwt_access.result
+}
 resource "aws_secretsmanager_secret" "jwt_refresh" { name = "${local.prefix}/jwt-refresh-secret" }
+resource "aws_secretsmanager_secret_version" "jwt_refresh" {
+  secret_id     = aws_secretsmanager_secret.jwt_refresh.id
+  secret_string = random_password.jwt_refresh.result
+}
 resource "aws_secretsmanager_secret" "google_oauth_client_id" { name = "${local.prefix}/google-oauth-client-id" }
 resource "aws_secretsmanager_secret" "cloudfront_private_key" { name = "${local.prefix}/cloudfront-private-key" }
 resource "aws_secretsmanager_secret" "azure_speech_key" { name = "${local.prefix}/azure-speech-key" }

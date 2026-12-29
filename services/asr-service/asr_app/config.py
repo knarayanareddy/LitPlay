@@ -54,6 +54,13 @@ class Settings:
     # Test mode — never enable in production. Lets /validate succeed without
     # a GPU by echoing the base64-decoded audio as the transcript.
     test_mode: bool = os.getenv("ASR_TEST_MODE", "false").lower() == "true"
+    is_production: bool = os.getenv("ENV", os.getenv("NODE_ENV", "development")).lower() == "production"
 
 
 settings = Settings()
+
+if settings.is_production:
+    if settings.test_mode:
+        raise RuntimeError("ASR_TEST_MODE is not allowed in production")
+    if not settings.jwt_access_secret or not settings.auth_required:
+        raise RuntimeError("ASR auth must be enabled with JWT_ACCESS_SECRET in production")
