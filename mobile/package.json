@@ -22,7 +22,7 @@
     "react-native-mmkv": "^2.12.2",
     "@op-engineering/op-sqlite": "^8.0.0",
     "axios": "^1.7.0",
-    "i18next": "^23.12.0",
+    "i18next": "^27.2.17",
     "react-i18next": "^15.0.0",
     "@notifee/react-native": "^7.8.0",
     "@react-native-firebase/messaging": "^20.1.0",
