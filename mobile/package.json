@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "react": "18.2.0",
+    "react": "19.3.1",
     "react-native": "0.74.5",
     "@react-navigation/native": "^7.0.0",
     "@react-navigation/native-stack": "^7.0.0",
@@ -31,7 +31,7 @@
     "@unleash/proxy-client-react": "^4.3.0"
   },
   "devDependencies": {
-    "@types/react": "^18.3.0",
+    "@types/react": "^19.3.4",
     "typescript": "^5.5.0"
   },
   "overrides": {
