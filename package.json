@@ -28,9 +28,9 @@
     "dev:notification": "npm run dev --workspace services/notification-service"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.14.0",
-    "jest": "^29.7.0",
+    "jest": "^30.5.2",
     "resolve.exports": "^2.0.3",
     "ts-jest": "^29.1.5",
     "tsx": "^4.15.0",
